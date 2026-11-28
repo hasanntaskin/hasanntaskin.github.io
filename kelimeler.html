@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kelimelerin Olasılıkları — Hasan Taşkın</title>
+<meta name="description" content="'Belki' kaç? 20 Türkçe olasılık ifadesine 166 kişinin verdiği puanlar.">
+<style>
+  body {
+    max-width: 760px;
+    margin: 12vh auto 18vh;
+    padding: 0 24px;
+    font: 16px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    color: #1a1a1a;
+    background: #fafaf7;
+  }
+  h1 { font-size: 16px; font-weight: 600; margin: 32px 0 16px; }
+  p { margin: 0 0 20px; color: #555; }
+  a { color: #999; text-decoration: none; }
+  .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 20px; margin: 40px 0; }
+  .grid button { all: unset; cursor: pointer; display: block; }
+  .grid button:hover .t { text-decoration: underline; }
+  .t { font-size: 13px; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .t span, #info { color: #999; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  svg text { font: 10px ui-monospace, "SF Mono", Menlo, Consolas, monospace; fill: #aaa; }
+  .bar { fill: currentColor; opacity: .18; }
+  .bar.on { opacity: .5; }
+  .fit { fill: none; stroke: currentColor; stroke-width: 1.5; }
+  .axis { stroke: #ccc; }
+  dialog {
+    width: min(720px, 92vw); padding: 28px 32px 24px; border: 0;
+    background: #fafaf7; color: inherit; font: inherit;
+    box-shadow: 0 10px 40px rgba(0,0,0,.15);
+  }
+  dialog::backdrop { background: rgba(250,250,247,.85); }
+  dialog h2 { font-size: 16px; margin: 0; }
+  dialog .x { all: unset; cursor: pointer; float: right; color: #999; }
+  #info { font-size: 14px; margin: 4px 0 16px; min-height: 1.6em; }
+  #big .bar { cursor: crosshair; }
+  #big text { font-size: 12px; }
+  small { display: block; font-size: 13px; color: #999; margin-top: 40px; }
+  @media (max-width: 640px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } dialog { padding: 20px; } }
+</style>
+</head>
+<body>
+  <a href="/">← Hasan Taşkın</a>
+
+  <h1>Kelimelerin Olasılıkları</h1>
+  <p>"Belki" dediğimizde ne kadar emin oluyoruz? 166 kişiye 20 Türkçe ifade gösterdim ve her biri için sordum: Bunu duyduğunuzda işin olma şansına 10 üzerinden kaç verirsiniz?</p>
+  <p>Çubuklar her puanı kaç kişinin verdiğini, çizgi ise bu oylara uyan normal dağılımı gösteriyor. Büyütmek için bir grafiğe tıklayın.</p>
+
+  <div class="grid" id="grid"></div>
+
+  <dialog id="dlg">
+    <button class="x" onclick="dlg.close()" aria-label="Kapat">✕</button>
+    <h2 id="ttl"></h2>
+    <div id="info"></div>
+    <svg id="big"></svg>
+  </dialog>
+
+  <small>166 yanıt, Mayıs–Ekim 2026, Google Forms. Sherman Kent'in 1960'larda CIA'de yaptığı "Words of Estimative Probability" çalışmasından esinlenildi.</small>
+
+<script>
+const DATA = [{"w":"Ölme eşeğim ölme","c":[41,49,26,16,10,12,2,4,1,0,5],"m":2.09,"s":2.288},{"w":"Hiç sanmam","c":[24,50,55,14,4,7,2,4,0,3,3],"m":2.108,"s":2.072},{"w":"Pek sanmıyorum","c":[4,8,34,63,32,10,3,6,3,0,3],"m":3.355,"s":1.737},{"w":"Zor","c":[8,23,21,47,29,18,7,2,4,1,6],"m":3.428,"s":2.175},{"w":"Düşük ihtimal","c":[2,11,31,54,36,13,10,2,1,2,4],"m":3.518,"s":1.828},{"w":"Kısmet","c":[10,13,16,20,27,57,8,5,3,1,6],"m":4.06,"s":2.179},{"w":"Muallak","c":[5,5,15,26,40,64,7,0,0,1,3],"m":4.06,"s":1.624},{"w":"Bakarsın olur","c":[10,12,19,13,33,41,23,6,3,2,4],"m":4.145,"s":2.178},{"w":"Belki","c":[1,3,7,20,26,71,26,4,2,2,4],"m":4.783,"s":1.607},{"w":"Yarı yarıya","c":[1,0,0,4,6,133,12,6,1,1,2],"m":5.133,"s":0.969},{"w":"Neredeyse","c":[1,2,4,11,19,30,32,24,25,15,3],"m":5.988,"s":2.003},{"w":"Muhtemelen","c":[1,4,2,1,13,31,34,47,20,9,4],"m":6.217,"s":1.782},{"w":"Herhalde olur","c":[0,1,3,4,6,19,58,33,27,9,6],"m":6.47,"s":1.621},{"w":"Olabilir","c":[1,0,0,4,5,24,48,48,23,7,6],"m":6.524,"s":1.496},{"w":"Mümkün","c":[2,0,0,0,4,17,18,39,48,18,20],"m":7.398,"s":1.73},{"w":"Kuvvetle muhtemel","c":[3,0,2,0,1,5,11,31,54,48,11],"m":7.771,"s":1.711},{"w":"Yüksek ihtimal","c":[1,0,0,1,0,2,1,9,62,72,18],"m":8.47,"s":1.174},{"w":"Büyük ihtimal","c":[1,1,0,2,0,1,1,17,34,88,21],"m":8.5,"s":1.4},{"w":"Banko","c":[5,1,0,0,1,5,6,10,15,54,69],"m":8.627,"s":2.102},{"w":"Adım gibi eminim","c":[1,1,1,2,2,7,5,4,16,42,85],"m":8.831,"s":1.883}];
+const N = 166, tr = x => x.toFixed(1).replace('.', ',');
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, parent) => {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  return parent.appendChild(e);
+};
+
+// Draws bars (vote counts) + fitted normal curve into an <svg>.
+function draw(svg, d, big) {
+  const W = big ? 640 : 200, H = big ? 320 : 90, L = big ? 32 : 6, R = 6, T = 6, B = big ? 24 : 16;
+  svg.innerHTML = '';
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const pdf = x => N * Math.exp(-0.5 * ((x - d.m) / d.s) ** 2) / (d.s * Math.sqrt(2 * Math.PI));
+  const max = Math.max(...d.c, pdf(d.m));
+  const X = v => L + (v + 0.5) * (W - L - R) / 11;
+  const Y = n => H - B - n * (H - B - T) / max;
+  const bw = (W - L - R) / 11 * 0.8;
+
+  if (big) for (let n = 0; n <= max; n += max > 60 ? 20 : 10) {
+    el('line', { x1: L, x2: W - R, y1: Y(n), y2: Y(n), class: 'axis', opacity: .5 }, svg);
+    el('text', { x: L - 8, y: Y(n) + 4, 'text-anchor': 'end' }, svg).textContent = n;
+  }
+  d.c.forEach((n, v) => {
+    const r = el('rect', { x: X(v) - bw / 2, y: Y(n), width: bw, height: Y(0) - Y(n), class: 'bar' }, svg);
+    if (big) {
+      r.onmouseenter = () => { r.classList.add('on'); info.textContent = `${v} puan · ${n} kişi (%${Math.round(100 * n / N)})`; };
+      r.onmouseleave = () => { r.classList.remove('on'); info.textContent = summary(d); };
+    }
+  });
+  let p = '';
+  for (let x = -0.5; x <= 10.5; x += 0.05) p += (p ? 'L' : 'M') + X(x).toFixed(1) + ',' + Y(pdf(x)).toFixed(1);
+  el('path', { d: p, class: 'fit' }, svg);
+  el('line', { x1: L, x2: W - R, y1: Y(0), y2: Y(0), class: 'axis' }, svg);
+  (big ? [0,1,2,3,4,5,6,7,8,9,10] : [0,5,10]).forEach(v =>
+    el('text', { x: X(v), y: H - 4, 'text-anchor': 'middle' }, svg).textContent = v);
+}
+
+const summary = d => `ortalama ${tr(d.m)} · sapma ${tr(d.s)} · çubukların üzerine gelin`;
+
+DATA.forEach(d => {
+  const b = document.createElement('button');
+  b.innerHTML = `<div class="t">${d.w}</div><div class="t"><span>≈ ${tr(d.m)}</span></div>`;
+  draw(el('svg', {}, b), d, false);
+  b.onclick = () => { ttl.textContent = d.w; info.textContent = summary(d); draw(big, d, true); dlg.showModal(); };
+  grid.appendChild(b);
+});
+dlg.onclick = e => { if (e.target === dlg) dlg.close(); };
+</script>
+</body>
+</html>
